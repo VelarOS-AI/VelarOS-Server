@@ -19,9 +19,11 @@ export function SessionsSidebar({
   open,
   sessions,
   selectedId,
+  settingsOpen,
   archived,
   onCollapse,
   onNew,
+  onSettings,
   onSelect,
   onArchivedChange,
   onUpdate,
@@ -29,13 +31,20 @@ export function SessionsSidebar({
   open: boolean
   sessions: SessionView[]
   selectedId: string | null
+  settingsOpen: boolean
   archived: boolean
   onCollapse(): void
   onNew(): void
+  onSettings(): void
   onSelect(session: SessionView): void
   onArchivedChange(value: boolean): void
   onUpdate(session: SessionView, update: SessionUpdate): Promise<void>
 }): React.ReactElement {
+  const [query, setQuery] = useState('')
+  const search = query.trim().toLocaleLowerCase()
+  const visible = sidebarSessions(sessions, archived).filter((session) =>
+    session.title.toLocaleLowerCase().includes(search),
+  )
   const [menuId, setMenuId] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<SessionView | null>(null)
   const [title, setTitle] = useState('')
@@ -72,7 +81,14 @@ export function SessionsSidebar({
       </div>
       <div className="sidebar-heading">
         <span>{archived ? '已归档' : '会话'}</span>
-        <IconButton label="新建对话" size="icon-sm" onClick={onNew}>
+        <IconButton
+          label="新建对话"
+          size="icon-sm"
+          onClick={() => {
+            setQuery('')
+            onNew()
+          }}
+        >
           <svg
             width="15"
             height="15"
@@ -86,8 +102,19 @@ export function SessionsSidebar({
           </svg>
         </IconButton>
       </div>
+      <Input
+        className="session-search"
+        type="search"
+        aria-label="搜索会话"
+        placeholder="搜索会话"
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value)
+          setMenuId(null)
+        }}
+      />
       <div className="session-list" aria-label={archived ? '已归档会话' : '当前会话'}>
-        {sidebarSessions(sessions, archived).map((session) => (
+        {visible.map((session) => (
           <div
             key={session.id}
             className="session-row"
@@ -189,8 +216,10 @@ export function SessionsSidebar({
             </BusinessCascadingMenu>
           </div>
         ))}
-        {archived && !sessions.some((session) => session.archived) && (
-          <p className="archive-empty">暂无归档会话</p>
+        {visible.length === 0 && (search || archived) && (
+          <p className="archive-empty" role="status">
+            {search ? '未找到匹配的会话' : '暂无归档会话'}
+          </p>
         )}
       </div>
       <Button
@@ -199,6 +228,7 @@ export function SessionsSidebar({
         className="archive-toggle"
         onClick={() => {
           setMenuId(null)
+          setQuery('')
           onArchivedChange(!archived)
         }}
       >
@@ -220,6 +250,30 @@ export function SessionsSidebar({
           )}
         </svg>
         {archived ? '返回会话' : '已归档'}
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="settings-nav"
+        active={settingsOpen}
+        aria-current={settingsOpen ? 'page' : undefined}
+        onClick={onSettings}
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M4 7h16M4 17h16" />
+          <circle cx="9" cy="7" r="2.5" fill="var(--sidebar-surface)" />
+          <circle cx="15" cy="17" r="2.5" fill="var(--sidebar-surface)" />
+        </svg>
+        设置
       </Button>
       <Dialog
         open={renaming !== null}

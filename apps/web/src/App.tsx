@@ -6,7 +6,6 @@ import { Input } from '@velaros-ai/ui/primitives/forms/Input'
 import {
   InputLimits,
   type InputContent,
-  type ThinkingDepth,
   type ExecutionMode,
   type ServerInfo,
   type SessionView,
@@ -14,7 +13,8 @@ import {
 } from '../../../packages/contracts/src/index.js'
 import { apiUrl, request } from './api.js'
 import { Conversation } from './Conversation.js'
-import { ModelDialog } from './ModelDialog.js'
+import { SettingsPage, type SettingsTab } from './SettingsPage.js'
+import { useConversationPreferences } from './conversation-preferences.js'
 import { SessionsSidebar } from './SessionsSidebar.js'
 import { encodeAttachments, validateAttachments } from './attachments.js'
 import {
@@ -54,7 +54,9 @@ export function App(): React.ReactElement {
   currentSelection.current = selectedId
   const [draft, setDraft] = useState('')
   const [files, setFiles] = useState<File[]>([])
-  const [thinkingDepth, setThinkingDepth] = useState<ThinkingDepth>('medium')
+  const preferences = useConversationPreferences()
+  const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null)
+  const [loggingOut, setLoggingOut] = useState(false)
   const [executionMode, setExecutionMode] = useState<ExecutionMode>('standard')
   const [submitting, setSubmitting] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 640)
@@ -98,7 +100,7 @@ export function App(): React.ReactElement {
       setSelectedId(initial?.id ?? null)
       setDraft('')
       setFiles([])
-      setThinkingDepth('medium')
+      setSettingsTab(null)
       setExecutionMode('standard')
       draftScope.current += 1
       submission.current = null
@@ -318,6 +320,7 @@ export function App(): React.ReactElement {
     )
 
   const startNewChat = (): void => {
+    setSettingsTab(null)
     const session =
       newSession.current ??
       visibleSessions.find(
@@ -465,7 +468,7 @@ export function App(): React.ReactElement {
       const payload: InputContent = {
         text,
         attachments: await encodeAttachments(attached),
-        thinkingDepth,
+        thinkingDepth: preferences.thinkingDepth,
         executionMode,
       }
       if (authentication.current !== csrf) return
@@ -528,16 +531,42 @@ export function App(): React.ReactElement {
     }
   }
 
+  const openSettings = (tab: SettingsTab): void => {
+    setSettingsTab(tab)
+    if (window.innerWidth <= 640) setSidebarOpen(false)
+  }
+  const logout = (): void => {
+    if (authPending.current) return
+    authPending.current = true
+    setLoggingOut(true)
+    setError(null)
+    void request('/api/auth/logout', csrf, 'POST')
+      .then(() => {
+        if (authentication.current === csrf) changeAuthentication(null)
+      })
+      .catch((failure: unknown) => {
+        if (authentication.current === csrf)
+          setError(failure instanceof Error ? failure.message : '退出登录失败')
+      })
+      .finally(() => {
+        authPending.current = false
+        setLoggingOut(false)
+      })
+  }
+
   const sidebar = (
     <SessionsSidebar
       key={csrf}
       open={sidebarOpen}
       sessions={visibleSessions}
-      selectedId={selectedId}
+      selectedId={settingsTab ? null : selectedId}
+      settingsOpen={settingsTab !== null}
       archived={showArchived}
       onCollapse={() => setSidebarOpen(false)}
       onNew={startNewChat}
+      onSettings={() => openSettings('model')}
       onSelect={(session) => {
+        setSettingsTab(null)
         if (selectedId !== session.id) {
           setSelectedId(session.id)
           setDraft('')
@@ -595,7 +624,25 @@ export function App(): React.ReactElement {
           </IconButton>
         </div>
       )}
-      <div className="chat-page">
+      {settingsTab && (
+        <SettingsPage
+          tab={settingsTab}
+          onTabChange={setSettingsTab}
+          info={info}
+          csrf={csrf}
+          preferences={preferences}
+          onModelSaved={(model) => {
+            if (authentication.current !== csrf) return
+            setInfo((current) => (current ? { ...current, model } : current))
+            void refresh()
+          }}
+          onRefresh={refresh}
+          onBack={() => setSettingsTab(null)}
+          onLogout={logout}
+          loggingOut={loggingOut}
+        />
+      )}
+      <div className="chat-page" hidden={settingsTab !== null}>
         <Conversation
           session={selected}
           draft={draft}
@@ -611,25 +658,26 @@ export function App(): React.ReactElement {
               setError(failure instanceof Error ? failure.message : '无法添加附件')
             }
           }}
-          thinkingDepth={thinkingDepth}
-          onThinkingDepthChange={setThinkingDepth}
+          thinkingDepth={preferences.thinkingDepth}
+          onThinkingDepthChange={preferences.setThinkingDepth}
+          showThinking={preferences.showThinking}
+          onShowThinkingChange={preferences.setShowThinking}
           executionMode={executionMode}
           onExecutionModeChange={setExecutionMode}
           submitting={submitting}
           available={!selected?.archived && (info?.execution.available ?? false)}
           modelSettings={
-            info && (
-              <ModelDialog
-                key={csrf}
-                model={info.model}
-                csrf={csrf}
-                onSaved={(model) => {
-                  if (authentication.current !== csrf) return
-                  setInfo((current) => (current ? { ...current, model } : current))
-                  void refresh()
-                }}
-              />
-            )
+            <Button
+              variant="ghost"
+              size="sm"
+              className="model-button"
+              aria-label="配置模型"
+              title="配置模型"
+              onClick={() => openSettings('model')}
+            >
+              <span>{info?.model.model || '配置模型'}</span>
+              <span aria-hidden="true">›</span>
+            </Button>
           }
           onSend={send}
           onStop={async () => {

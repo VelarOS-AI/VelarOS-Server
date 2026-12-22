@@ -2,7 +2,7 @@
 
 组合根按 ADR 0028 消费 `@velaros-ai/velaros/node`、`/execution/local`、`/execution` 与公开合同类型。没有兄弟仓源码导入、私有 dist 路径、能力扩展、旧 workspace 配置或 Host 副本。
 
-当前基础归档为正式 0.12.1 / tag v0.7.13，本仓核验副本为 `vendor/runtime/velaros-ai-velaros-0.12.1.tgz`，SHA-256 `191e4391ce31e98517f785a1f354d37337cca17d1f63ee2c86a3f8523caab76c`，源码 `4bdd09df58fd86898543992d6e36cdd5a5f64925`。安装前独立下载并核归档包名/版本/代际、SHA-256、SHA-512、字节数、上游正式 manifest/validation 与 GitHub asset digest。发布来源及实际 URL 登记于 `resources/platform-provenance.json`。旧归档、安装和 Agent 回执保持原字节、源码与版本身份。
+当前基础归档为 Platform 1.0.14。正式归档的包名、版本、来源提交、长度及摘要见 `resources/platform-provenance.json`；下载内容与上游发布清单、验收回执及 GitHub 资产摘要一致。旧归档、安装和 Agent 回执保留原有版本身份。
 
 生产 manifest 与 bun.lock 直接声明基础和 UI 的固定官方 GitHub Release 归档 URL；vendor 文件是核验副本，不参与依赖解析。产品清单和两份发布包均无 overrides/resolutions，不使用数字版本映射或本地 link。安装使用 `bun install --frozen-lockfile`。基础没有 UI 宿主 peer；不安装 capabilities，不从兄弟仓或 `.cache/integration` 解析依赖。早期 no-save 联调脚本已退役。打包前再次核对归档 SHA 和 manifest 的正式 URL。
 
@@ -18,7 +18,7 @@ Server 将 `createLocalShellHost()` 的真实实例直接交给 `createNodeRunti
 
 Server 早期真实 Node/网页确认绿项保留于 0.9.0 原身份。0.9.1 原终端失败路径的 PID 对齐、实际输出、停止、exited 和 Node 自然退出通过证据保留。0.9.2 的实际增量为通用只读 trace，未以此重复 Agent、Windows PTY 或网页场景。基础 Linux 证明沿用 owner 原单轮；Server 最终 0.9.2 的独立生产安装、HTTP、文件读写、原生 PTY 输出/停止/exited 和主 SIGTERM 零退出码已在本仓 [run 42581492981](https://github.com/VelarOS-AI/VelarOS-Server/actions/runs/42581492981) 通过。systemd 与真实供应商 API 不在本轮证明内。
 
-UI 已切到正式 v1.1.3 官方归档。聊天从 `@velaros-ai/ui/conversation/basic` 消费同一 ChatConversationPane，使用配套 conversation-basic.css；AppShell、Input/Button、Select、Dialog 与 Composer 继续用已有公开入口。显式挂载公开 ConversationBlockHooksProvider 与中立 hooks，避免仅空会话可用、有消息时因漏装配崩溃。网页已移除独立终端页面及 xterm 依赖，不修改库或复制渲染器。
+UI 已切到正式 v1.1.29 官方归档。聊天从 `@velaros-ai/ui/conversation/basic` 消费同一 ChatConversationPane，使用配套 conversation-basic.css；AppShell、Input/Button、Select、Dialog 与 Composer 继续用已有公开入口。显式挂载公开 ConversationBlockHooksProvider 与中立 hooks，避免仅空会话可用、有消息时因漏装配崩溃。网页已移除独立终端页面及 xterm 依赖，不修改库或复制渲染器。
 
 此前 0.9.3 的独立 Linux 产品安装已在 [run 42607896603](https://github.com/VelarOS-AI/VelarOS-Server/actions/runs/42607896603) 通过，制品源为 `19d426196d43238f38d83ae1c3712438e1b0fd48`，包括此前 2eb7622 的全部服务与网页修复。网页仅在该 Linux 轮次冷构建一次；原 UI 交互、Agent 与 Windows PTY 证明未重跑、未重标为新归档执行。此次证明覆盖生产安装、HTTP、文件读写及模式、原生 PTY 输出/停止/exited 和主服务 SIGTERM 零退出码；精确摘要见 `docs/evidence/linux-install-19d4261.json`。provenance 中的 `linuxProductInstall: false` 记录相应依赖采用时的状态，不替代独立产品回执。
 

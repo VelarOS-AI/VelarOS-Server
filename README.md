@@ -1,12 +1,12 @@
 # VelarOS Server
 
-本机服务器管理产品。网页复用 VelarOS UI 的布局和会话组件，只保留左侧会话栏与右侧聊天；文件与命令操作由 Agent 完成。Node 是生产运行环境，Bun 负责开发和包管理。
+本机服务器管理产品。网页复用 VelarOS UI 的布局和会话组件，提供会话栏、聊天和面向服务器的设置页；文件与命令操作由 Agent 完成。Node 是生产运行环境，Bun 负责开发和包管理。
 
 ## 当前状态
 
-登录后默认一个空白新会话，连续点「+」复用它并保留输入草稿。侧栏行内「…」提供重命名、置顶和归档，底部「已归档」可查看并恢复；这些设置保存在服务器，刷新后保留。运行中的会话需结束后再归档。
+登录后默认一个空白新会话，连续点「+」复用它并保留输入草稿。侧栏可按标题搜索当前或已归档会话。行内「…」提供重命名、置顶和归档，底部「已归档」可查看并恢复；这些设置保存在服务器，刷新后保留。运行中的会话需结束后再归档。
 
-已实现登录、HTTP/事件边界、会话索引、请求去重、有界展示投影、真实文件读写和动态模型设置。当前固定正式 Platform 基础 0.12.5（v0.7.18）和 UI 1.1.3，直接消费正式归档，未安装 capabilities。依赖身份和验收范围见[验证记录](docs/verification.md)。独立云主机试用实例见[部署记录](docs/deployment-trial-20261112.md)。
+已实现登录、HTTP/事件边界、会话索引、请求去重、有界展示投影、真实文件读写和动态模型设置。当前固定正式 Platform 基础 1.0.14 和 UI 1.1.29，直接消费正式归档，未安装 capabilities。依赖身份和验收范围见[验证记录](docs/verification.md)。独立云主机试用实例见[部署记录](docs/deployment-trial-20261112.md)。
 
 既有 [Linux 安装验收](https://github.com/VelarOS-AI/VelarOS-Server/actions/runs/42607896603)与同一安装包的[真实 Agent 整链验收](https://github.com/VelarOS-AI/VelarOS-Server/actions/runs/42610262328)准确对应 19d4261 / Platform 0.9.3，包括完成、取消与资源回收；没有重标为后续版本制品。网页确认与中文/列表/代码/表格的既有证明也保持原依赖身份，准确范围见 docs/verification.md。
 
@@ -14,7 +14,7 @@
 
 ## 本地运行
 
-需要 Node.js 24.22 或更新版本、Bun 1.4.3。基础 Runtime 与 UI 从固定的官方 GitHub Release 归档安装，依赖由 bun.lock 锁定；URL、哈希与本仓核验副本见 `resources/runtime-snapshot.json`。首次安装需要下载正式依赖，不需要兄弟仓源码或临时联调路径。
+需要 Node.js 24.22 或更新版本、Bun 1.5.0。基础 Runtime 与 UI 从固定的官方 GitHub Release 归档安装，依赖由 bun.lock 锁定；URL、哈希与本仓核验副本见 `resources/runtime-snapshot.json`。首次安装需要下载正式依赖，不需要兄弟仓源码或临时联调路径。
 
 ```powershell
 bun install --frozen-lockfile
@@ -22,15 +22,17 @@ bun run build
 bun run start
 ```
 
-模型在输入框左下角的「配置模型」中设置。服务商从 Platform 内置适配器下拉选择，默认地址自动带入；完成地址与密钥填写后，模型下拉通过 Platform 动态目录服务获取当前接口的实际列表，可搜索或手动刷新。获取失败显示错误，不补预置型号，仍可选择「自定义模型」。同一服务商与地址下，已有密钥留空保留；切换服务商或地址需填写对应密钥。查询草稿不保存配置，网页不回显已存密钥。
+从侧栏「设置 → 模型」或输入框左下角的「配置模型」打开模型设置。服务商从 Platform 内置适配器下拉选择，默认地址自动带入；完成地址与密钥填写后，模型下拉通过 Platform 动态目录服务获取当前接口的实际列表，可搜索或手动刷新。获取失败显示错误，不补预置型号，仍可选择「自定义模型」。同一服务商与地址下，已有密钥留空保留；切换服务商或地址需填写对应密钥。查询草稿不保存配置，网页不回显已存密钥。
 
 输入区的「+」支持选择、拖放或粘贴文件/图片，发送的是实际内容：UTF-8 文本、代码、日志进入用户正文，PNG/JPEG/WebP 图片作为原生图像数据交给模型，不生成下载链接或服务器文件路径。每次最多 4 个附件，文本单个 128 KiB、文本合计 256 KiB，图片单张 2 MiB，全部附件合计 4 MiB；前后端均拒绝超限，不静默裁剪。不支持 PDF、Office 或压缩包的内容解析。
 
 「思考深度」沿用 Desktop 的低、中、高、极高、最高五档，随本次输入交给底座适配器；具体模型的档位支持和降档由 Platform 处理。右侧上下文环只在模型报告用量后显示，分子是上次请求的供应商输入 token，分母是该次运行实际装配的输入窗口（本实例默认 110,000 token），不是累计花费或按消息字符猜出的比例。
 
-聊天按 Desktop 的完整会话门面渲染，支持流式正文、思考摘要、脚本执行卡、真实进程输出及耗时、共享确认/提问卡、Markdown 表格和代码高亮。「思考过程」开关在思考深度菜单内，默认关闭。正文预览与正式接纳分开，执行状态来自 Platform 追踪，未知结果不显示为成功；实现与验收范围见[渲染差量](docs/desktop-rendering-20261112.md)。
+聊天按 Desktop 的完整会话门面渲染，支持流式正文、思考摘要、脚本执行卡、真实进程输出及耗时、共享确认/提问卡、Markdown 表格和代码高亮。思考深度和「显示思考过程」可在输入框或「设置 → 偏好」调整，保存在当前浏览器，思考过程默认关闭。正文预览与正式接纳分开，执行状态来自 Platform 追踪，未知结果不显示为成功；实现与验收范围见[渲染差量](docs/desktop-rendering-20261112.md)。
 
 访问 `http://127.0.0.1:8787`。初次启动在数据目录的 `access-token` 写入访问令牌，仅打印文件位置。Linux 默认数据目录是 `$XDG_STATE_HOME/velaros-server`，未设置时为 `~/.local/state/velaros-server`；Windows 开发使用 `%LOCALAPPDATA%/VelarOS-Server`。数据目录必须在执行根之外，并从文件 API 排除。
+
+「设置 → 服务器」可查看主机名、运行时间、内存、Agent 与终端状态和允许访问的文件根，也可退出当前浏览器的登录。
 
 可用环境变量见 `deploy/server.env.example`。文件根使用 JSON 数组，生产时必须明确配置；默认只开放启动目录。开发 Vite 页面时，把后端 `VELAROS_SERVER_PUBLIC_ORIGIN` 设为实际 Vite origin，避免放宽来源检查。
 
@@ -50,12 +52,12 @@ bun run start
 
 Linux 单次安装验证见 [Server Linux install](https://github.com/VelarOS-AI/VelarOS-Server/actions/workflows/linux-install.yml) 和 `docs/linux-validation-handoff.md`。工作流仅手动触发，不因普通推送重跑。
 
-从 [Server v0.1.1](https://github.com/VelarOS-AI/VelarOS-Server/releases/tag/v0.1.1) 下载 Linux x64 安装包和同名的 `.sha256` 文件。安装包包含编译后的服务、网页和原生生产依赖，运行需要 Node.js 24.22.0 或更新版本。
+从 [Server v0.1.2](https://github.com/VelarOS-AI/VelarOS-Server/releases/tag/v0.1.2) 下载 Linux x64 安装包和同名的 `.sha256` 文件。安装包包含编译后的服务、网页和原生生产依赖，运行需要 Node.js 24.22.0 或更新版本。
 
 ```sh
-sha256sum --check velaros-server-0.1.1-linux-x64.tar.gz.sha256
+sha256sum --check velaros-server-0.1.2-linux-x64.tar.gz.sha256
 mkdir server-install
-tar -xzf velaros-server-0.1.1-linux-x64.tar.gz -C server-install
+tar -xzf velaros-server-0.1.2-linux-x64.tar.gz -C server-install
 ```
 
 进入 `server-install/velaros-server`，按 `deploy/server.env.example` 配置专用运行账户、执行和文件根及站点 origin，再执行 `node dist/apps/server/src/main.js`。使用默认的工作区隔离时，在目标机安装可用的 bubblewrap。反向代理和 systemd 示例见安装包内的 `deploy/`。

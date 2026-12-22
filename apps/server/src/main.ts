@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
+import { findPackageJSON } from 'node:module'
 import { z } from 'zod'
 import { createServerApplication } from './app.js'
 import { ServerFiles } from './files.js'
@@ -55,7 +56,13 @@ const platform = await composePlatform({
   mode,
   approval,
 })
+const manifestPath = findPackageJSON(import.meta.url, import.meta.url)
+if (!manifestPath) throw new Error('无法读取 Server 安装包版本')
+const { version } = z
+  .object({ version: z.string() })
+  .parse(JSON.parse(await readFile(manifestPath, 'utf8')))
 const application = createServerApplication({
+  version,
   store,
   accessToken,
   publicOrigin,

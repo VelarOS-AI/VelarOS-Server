@@ -22,6 +22,7 @@ import {
   type SessionView,
   type ThinkingDepth,
 } from '../../../packages/contracts/src/index.js'
+import { thinkingDepthLabels } from './conversation-preferences.js'
 import { Interaction } from './Interaction.js'
 import { ContextUsageIndicator } from './ContextUsageIndicator.js'
 import { groupRunMessages, projectRunMarkers } from './conversation-messages.js'
@@ -189,6 +190,8 @@ export function Conversation({
   onFilesChange,
   thinkingDepth,
   onThinkingDepthChange,
+  showThinking,
+  onShowThinkingChange,
   executionMode,
   onExecutionModeChange,
   submitting,
@@ -206,6 +209,8 @@ export function Conversation({
   onFilesChange(files: File[]): void
   thinkingDepth: ThinkingDepth
   onThinkingDepthChange(value: ThinkingDepth): void
+  showThinking: boolean
+  onShowThinkingChange(value: boolean): void
   executionMode: ExecutionMode
   onExecutionModeChange(value: ExecutionMode): void
   submitting: boolean
@@ -217,7 +222,6 @@ export function Conversation({
   onAnswer(requestId: string, runId: string, value: string | boolean): Promise<void>
 }): React.ReactElement {
   const [followLocked, setFollowLocked] = useState(false)
-  const [showThinking, setShowThinking] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   useEffect(() => setFollowLocked(false), [session?.id])
   const conversation = useMemo(() => project(session), [session])
@@ -233,9 +237,7 @@ export function Conversation({
     ),
     modelRunSummary: {
       primaryLabel: '思考深度',
-      secondaryLabel: { low: '低', medium: '中', high: '高', xhigh: '极高', max: '最高' }[
-        thinkingDepth
-      ],
+      secondaryLabel: thinkingDepthLabels[thinkingDepth],
     },
     slots: { contextUsageIndicator: <ContextUsageIndicator usage={session?.contextUsage} /> },
     input: {
@@ -258,7 +260,7 @@ export function Conversation({
         onChange: onThinkingDepthChange,
         disabled: submitting || active(session),
       },
-      thinkingVisibility: { value: showThinking, onChange: setShowThinking },
+      thinkingVisibility: { value: showThinking, onChange: onShowThinkingChange },
       features: { voiceInput: false },
       streaming: {
         isStreaming: active(session),

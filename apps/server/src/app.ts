@@ -58,6 +58,7 @@ function json(response: ServerResponse, status: number, value: unknown): void {
 }
 
 export interface ServerApplicationOptions {
+  version?: string
   store: ProductStore
   files: ServerFiles
   accessToken: string
@@ -100,7 +101,7 @@ export function createServerApplication(options: ServerApplicationOptions): Serv
     if (method === 'GET' && url.pathname === '/api/health')
       return json(response, 200, {
         status: 'ok',
-        version: '0.1.0',
+        version: options.version ?? 'development',
         executionAvailable: execution.available,
       })
     if (method === 'GET' && url.pathname === '/api/auth')

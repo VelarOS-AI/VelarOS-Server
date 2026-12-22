@@ -110,9 +110,11 @@ const close = async () => {
 }
 try {
   const deadline = Date.now() + 8_000
+  let health
   while (true) {
     try {
-      if ((await api('/api/health')).ok) break
+      health = await api('/api/health')
+      if (health.ok) break
     } catch {
       /* 只等待新进程的监听就绪。 */
     }
@@ -120,6 +122,7 @@ try {
       throw new Error(`产品启动失败：${diagnostic}`)
     await new Promise((done) => setTimeout(done, 50))
   }
+  assert.equal((await health.json()).version, manifest.version)
   const login = await api('/api/auth/login', 'POST', { token })
   assert.equal(login.status, 200)
   cookie = login.headers.get('set-cookie').split(';')[0]

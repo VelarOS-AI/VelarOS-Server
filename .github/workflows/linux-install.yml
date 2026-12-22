@@ -21,22 +21,22 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24.22.0'
+          node-version: '24.24.0'
           package-manager-cache: false
       - name: Install pinned Bun from its official release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(node -p "require('./package.json').packageManager")" = 'bun@1.4.3'
+          test "$(node -p "require('./package.json').packageManager")" = 'bun@1.5.0'
           curl --fail --location --max-time 60 \
             --header 'Accept: application/octet-stream' \
             --header 'X-GitHub-Api-Version: 2022-11-28' \
             --header "Authorization: Bearer $GH_TOKEN" \
             --output "$RUNNER_TEMP/velaros-bun.zip" \
-            'https://api.github.com/repos/oven-sh/bun/releases/assets/626788717'
-          printf '%s  %s\n' '3e730528d89775f03f87f05c06787c4df4099d0a37f3f252e7b829cb23816e18' "$RUNNER_TEMP/velaros-bun.zip" | sha256sum --check --status
+            'https://api.github.com/repos/oven-sh/bun/releases/assets/900958804'
+          printf '%s  %s\n' 'a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e' "$RUNNER_TEMP/velaros-bun.zip" | sha256sum --check --status
           unzip -q "$RUNNER_TEMP/velaros-bun.zip" -d "$RUNNER_TEMP/velaros-bun"
-          test "$("$RUNNER_TEMP/velaros-bun/bun-linux-x64/bun" --version)" = '1.4.3'
+          test "$("$RUNNER_TEMP/velaros-bun/bun-linux-x64/bun" --version)" = '1.5.0'
           echo "$RUNNER_TEMP/velaros-bun/bun-linux-x64" >> "$GITHUB_PATH"
       - name: Verify one isolated Server installation
         run: node scripts/linux-product.mjs

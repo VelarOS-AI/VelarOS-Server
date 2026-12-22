@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "platformGeneration": "0.7",
+  "platformGeneration": "1.0",
   "platform": {
     "name": "@velaros-ai/velaros",
-    "version": "0.12.5",
-    "file": "vendor/runtime/velaros-ai-velaros-0.12.5.tgz",
-    "sourceCommit": "7ad03822fb83f74041e0d7df12221ee80deb9ecf",
-    "sha256": "384c16549bcf5d93eea2e5e512a1b93ed11f511742ab3f9f5ed030f83e2de67f",
-    "integrity": "sha512-iSTO/hJsraT3SBYVJc6hdp9HeqwWjDDzhw+4onNWKuyZ64s2orF/ufZ/2Sh1YDBkAhYkUz5mtAIWR84cyET9tw==",
+    "version": "1.0.14",
+    "file": "vendor/runtime/velaros-ai-velaros-1.0.14.tgz",
+    "sourceCommit": "217457d2236df969e25c2cb4287c4df39ead67b9",
+    "sha256": "4c74421118a4f34c1c895d557c27304708db11c7b99a00059c39dd1b65db1c70",
+    "integrity": "sha512-rW8TkyiGvvaOtZfhHpDOqypnO4d5xKJGlHAuiWnVVVs85yAfYF2DL+sl0Wfn2Gn24NU04PYniGew8lJj8yQC0Q==",
     "kind": "published-release",
     "provenance": "resources/platform-provenance.json",
-    "url": "https://github.com/VelarOS-AI/VelarOS-Platform/releases/download/v0.7.18/velaros-ai-velaros-0.12.5.tgz"
+    "url": "https://github.com/VelarOS-AI/VelarOS-Platform/releases/download/v1.0.14/velaros-ai-velaros-1.0.14.tgz"
   },
   "ui": {
     "name": "@velaros-ai/ui",
-    "version": "1.1.3",
-    "file": "vendor/ui/velaros-ai-ui-1.1.3.tgz",
-    "sourceCommit": "ba5f9c506f9e05a57b748671f7d0ed522b1e84bc",
-    "sha256": "e4477df9d3964dd3f0070a67aaeb9d1dfcb974e7275a37c21e2c09c840ecea39",
-    "integrity": "sha512-onuztDwSyVSrlbpSHItQPj5M7ENpKapRAFswM/jdQtvj6uCYdAq1unRXt2a7xECKN/ZhY7d6ZLpdHTaW5dbh8w==",
+    "version": "1.1.29",
+    "file": "vendor/ui/velaros-ai-ui-1.1.29.tgz",
+    "sourceCommit": "486a0ce496830db2be8ef3a52cfb488a5ee81493",
+    "sha256": "d5069f0fc965d24cb74e4d618c45faba526b0f5e4755999dc6e1090b21bb7954",
+    "integrity": "sha512-mtC8MxvGFLSqmRDXxcRhYLzBhIjwBeo++bSQ2sT9lH11zMY6CiJ1AuZgjkDijxP13dqEVcw7vqImr8ElGZwi4A==",
     "kind": "published-release",
     "provenance": "resources/ui-provenance.json",
-    "url": "https://github.com/VelarOS-AI/VelarOS-UI/releases/download/v1.1.3/velaros-ai-ui-1.1.3.tgz"
+    "url": "https://github.com/VelarOS-AI/VelarOS-UI/releases/download/v1.1.29/velaros-ai-ui-1.1.29.tgz"
   }
 }

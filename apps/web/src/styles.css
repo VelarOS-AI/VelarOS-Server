@@ -44,7 +44,8 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 12px 10px;
-  background: #f7f7f7;
+  --sidebar-surface: #f7f7f7;
+  background: var(--sidebar-surface);
   border-right: 1px solid var(--shell-sidebar-border);
 }
 .sidebar-closed .sidebar {
@@ -133,11 +134,21 @@ button:focus-visible {
 .session-menu {
   min-width: 140px;
 }
-.archive-toggle {
+.archive-toggle,
+.settings-nav {
   justify-content: flex-start;
   gap: 9px;
   margin-top: 10px;
   color: var(--muted-foreground);
+  font-size: 12px;
+}
+.settings-nav {
+  margin-top: 4px;
+}
+.sidebar .session-search {
+  width: calc(100% - 8px);
+  height: 32px;
+  margin: 0 4px 6px;
   font-size: 12px;
 }
 .archive-empty {
@@ -173,6 +184,9 @@ button:focus-visible {
   flex: 1;
   flex-direction: column;
   min-height: 0;
+}
+.chat-page[hidden] {
+  display: none;
 }
 .chat-page > :last-child {
   flex: 1;
@@ -289,32 +303,67 @@ button:focus-visible {
 .execution-mode-choice[data-danger] > span {
   color: var(--destructive);
 }
-.model-dialog {
-  width: min(440px, calc(100vw - 32px));
-  padding: 24px;
+.settings-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
-.model-dialog-heading {
+.settings-inner {
+  width: min(100%, 820px);
+  margin-inline: auto;
+  padding: 34px 28px 52px;
+}
+.sidebar-closed .settings-inner {
+  padding-top: 58px;
+}
+.settings-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 22px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
-.model-dialog-heading h2 {
+.settings-header h1 {
   margin: 0;
-  font-family: inherit;
-  font-size: 18px;
+  font-size: 25px;
   font-weight: 600;
+  letter-spacing: -0.03em;
 }
-.model-dialog form {
+.settings-tabs {
+  justify-content: flex-start;
+}
+.settings-content {
+  padding-top: 22px;
+}
+.settings-content > section + section {
+  margin-top: 24px;
+}
+.settings-model-card {
+  padding: 20px;
+}
+.settings-server-card [data-slot='settings-row'] {
+  overflow-wrap: anywhere;
+}
+.settings-roots {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.settings-roots code {
+  font-size: 12px;
+}
+.model-settings-form {
   display: grid;
   gap: 18px;
 }
-.model-dialog label {
+.model-settings-form label {
   display: grid;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
-.model-dialog label > button,
+.model-settings-form label > button,
 .model-field > button {
   width: 100%;
 }
@@ -339,7 +388,10 @@ button:focus-visible {
   font-size: 11px;
   line-height: 1.5;
 }
-.model-dialog-actions {
+.model-settings-actions {
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -359,6 +411,12 @@ button:focus-visible {
     display: block;
     border: 0;
     background: rgb(0 0 0 / 12%);
+  }
+  .settings-inner {
+    padding-inline: 16px;
+  }
+  .settings-model-card {
+    padding: 14px;
   }
   .new-conversation {
     padding: 56px 20px 12vh;

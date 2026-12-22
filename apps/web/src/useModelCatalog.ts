@@ -4,7 +4,7 @@ import { request } from './api.js'
 
 /** 列表只属于当前连接草稿；取消旧请求，也不让迟到结果进入新配置。 */
 export function useModelCatalog({
-  open,
+  enabled,
   csrf,
   provider,
   baseUrl,
@@ -12,7 +12,7 @@ export function useModelCatalog({
   keepKey,
   catalogWithoutKey,
 }: {
-  open: boolean
+  enabled: boolean
   csrf: string
   provider: string
   baseUrl: string
@@ -25,7 +25,7 @@ export function useModelCatalog({
     [csrf, provider, baseUrl, apiKey, keepKey, catalogWithoutKey],
   )
   const ready =
-    open && URL.canParse(query.baseUrl) && Boolean(apiKey.trim() || keepKey || catalogWithoutKey)
+    enabled && URL.canParse(query.baseUrl) && Boolean(apiKey.trim() || keepKey || catalogWithoutKey)
   const [revision, setRevision] = useState(0)
   const [state, setState] = useState<
     ModelCatalogView & { query: typeof query | null; loading: boolean }
